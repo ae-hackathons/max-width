@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Cost of a Smaller First Layer</title>
+<meta name="description" content="Two exact ReLU networks compute the same maximum. A Lean proof shows why the smallest first layer forces a wider second layer.">
+<meta property="og:image" content="https://ae-hackathons.github.io/max-width/cover.png">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong>MAX / 05</strong><nav><a href="#experiment">Try it</a><a href="#proof">Proof</a><a href="paper.pdf">Paper</a><a href="talk.pdf">Slides</a><a href="lean-proof.zip">Lean ↓</a></nav></header>
+<main>
+<section id="overview"><div class="text"><small>Neural network theory &nbsp; / &nbsp; Lean 4</small>
+<h1>The Cost of a Smaller First Layer</h1>
+<p>How small can a neural network be and still find the largest of five numbers?</p>
+<p>Six neurons in the first layer force at least <b>five</b> in the second. With eight in the first, <b>four</b> in the second suffice.</p>
+<a class="cta" href="#experiment">Run both networks ↓</a></div>
+<figure id="chart"><figcaption>Which widths work?</figcaption><div class="sub">Five inputs · Four hidden layers</div>
+<div class="ylabel">Neurons in layer 2</div><div id="grid"></div><div class="xlabel">Neurons in layer 1</div>
+<div class="key"><span><b>✓</b> Possible</span><span><b>×</b> Impossible</span><span><b>?</b> Undecided here</span></div>
+<div id="why" aria-live="polite"></div></figure></section>
+<section id="experiment"><small>Interactive calculation</small><h2>Same inputs, different hidden layers</h2>
+<p>Move any slider. Each network must return the largest number, even when every input is negative. A ReLU neuron turns a negative value into zero and keeps any other value.</p>
+<div class="presets"><button data-x="3,-5,7,1,-2">Mixed signs</button><button data-x="-7,-3,-6,-8,-5">All negative</button><button data-x="4,4,-6,4,-1">Three tied</button><button data-x="-4,-4,-4,-4,-4">All equal</button></div>
+<div id="inputs"></div>
+<div id="truth" aria-live="polite"></div>
+<div id="models"></div>
+<p class="note">Each row shows every neuron after ReLU. The last two hidden layers compare pairs, then compare the winners. A final linear calculation recovers the answer. The example on screen illustrates a theorem that covers every real input.</p></section>
+<section id="proof"><small>Why it works</small><h2>What would a smaller network lose?</h2>
+<details open><summary>Why does the first layer need six neurons?</summary><p>Start with five equal numbers, all very large. A tiny change in any one of them could decide the winner. The first layer needs five independent measurements here. It also needs a neuron that turns on along the all-negative direction, or it would confuse every negative tie with zero. That neuron is off at the large positive tie.</p></details>
+<details><summary>Why do six force at least five in the next layer?</summary><p>With exactly six, the first layer has to keep the two signs of a reference value and four positive differences from it, up to reordering and scaling. All four differences can independently change the winner. A second layer with only four neurons would have to encode them with an invertible linear map before clipping.</p><p>Now move all inputs downward together. The required answer drops by exactly the same amount. The proof shows that in an invertible four-channel code this shift would force the network to compute a signed maximum from four clipped linear measurements. Some entire open region would then map to zero, yet the maximum varies there. The paper and Lean files give the full argument.</p></details>
+<details><summary>How does the wider first layer help?</summary><p>Use two pairs and keep the last number on its own. Each pair (a, b) gets three neurons holding the positive parts of a, −a and b − a. Their first value minus the second plus the third is the pair maximum. The last number needs just two neurons for its two signs. The next layer stores three candidates shifted up by a common amount, plus the shift itself. That takes four neurons.</p></details>
+<details><summary>How far does the theorem go?</summary><p>For n ≥ 5 inputs and any fixed number d of additional hidden layers with 2ᵈ ≥ n − 1, no network minimizes both first and second widths at once. With the minimum n + 1 first neurons, the second minimum is n. A wider construction uses only ⌈n/2⌉ + 1 in layer two.</p><p>The model uses real weights, allows biases and has no skip connections. This leaves the <a href="https://github.com/JayPiZimmermann/Max_Caterpillar/tree/f46e7c73ff56588649416d1edb09b60d10799fc4/research/sN/width_tradeoff">two-hidden-layer question</a> unresolved. The theorem concerns exact answers on all real inputs. It makes no prediction about training or test accuracy.</p></details>
+</section>
+<footer>Tiago de Gaspari · <a href="https://github.com/ae-hackathons/max-width">GitHub</a> · <a href="paper.pdf">Research draft</a> · <a href="verification.txt">Lean checks</a> · <a href="REVIEW.md">Research context</a></footer>
+</main><script src="models.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,23 @@
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+✔ [2133/2135] Built MaxWidth.Witness
+ℹ [2134/2135] Built MaxWidth
+info: ././././MaxWidth.lean:46:0: 'MaxWidth.Net.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:47:0: 'MaxWidth.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:48:0: 'MaxWidth.exact_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:49:0: 'MaxWidth.narrow_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:50:0: 'MaxWidth.trimmed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:51:0: 'MaxWidth.no_least_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:52:0: 'MaxWidth.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:53:0: 'MaxWidth.Net.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././MaxWidth.lean:54:0: 'MaxWidth.Net.robust_skip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+'MaxWidth.Net.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.exact_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.narrow_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.trimmed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.no_least_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.Net.robust' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MaxWidth.Net.robust_skip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Nine declarations checked. Only the three listed standard axioms occur.

@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{17304D}
+\definecolor{link}{HTML}{194FAD}
+\usepackage[colorlinks,urlcolor=link,citecolor=link,linkcolor=link,pdftitle={The Cost of a Smaller First Layer},pdfauthor={Tiago de Gaspari}]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Exact MAX in ReLU networks}\fancyhead[R]{\small Research draft}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\M}{M_n}
+\newcommand{\relu}{\sigma}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\newcommand{\repo}{https://github.com/JayPiZimmermann/Max_Caterpillar}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} The Cost of a Smaller First Layer\par}
+\vspace{5pt}
+{\large A sharp width tradeoff for computing the maximum with ReLU networks\par}
+\vspace{12pt}
+Tiago de Gaspari\\[2pt]
+{\small Research draft \(\cdot\) December 2026 \(\cdot\) Lean 4 formalization}
+\end{center}
+\begin{abstract}
+How small can two consecutive layers be if a neural network must compute the largest of its inputs exactly? For $n\ge2$ real inputs, a first hidden layer of minimum attainable width $n+1$ forces at least $n$ neurons in the second, regardless of the depth or width that follows. Both bounds are attained at every fixed hidden depth $2+d$ with $2^d\ge n-1$. At those same depths, a wider first layer permits a second layer of width $\lceil n/2\rceil+1$. For $n\ge5$, no one network simultaneously minimizes both widths. Our lower bound uses the rigidity of a minimal first layer and an obstruction to encoding a signed maximum by a square linear map followed by coordinatewise clipping. We provide machine-checked proofs of the bounds and constructions.
+\end{abstract}
+\section{Question and result}
+Let $\M(x)=\max_{1\le i\le n} x_i$, and let $\relu(t)=\max(t,0)$ act coordinatewise. We use fully connected, feedforward networks with real weights, arbitrary biases, ReLU after every hidden affine map and a scalar affine output. There are no skip connections. Equality is required on all of $\R^n$. The hidden depth $2+d$ excludes the output. The two widths $a,m$ count every neuron in layers one and two. The remaining $d$ hidden widths are free.
+
+Call $(a,m)$ \emph{feasible} if some such network computes $\M$. A least pair would be feasible and at most every feasible pair in both coordinates. This requirement is stronger than minimizing a weighted sum of widths.
+
+\begin{theorem}\label{main}
+Fix $n\ge2$. Every feasible pair satisfies $a\ge n+1$, and $a=n+1$ implies $m\ge n$. If $2^d\ge n-1$, both
+\[
+ (n+1,n) \qquad\text{and}\qquad (3k,k+1),\quad k=\lceil n/2\rceil,
+\]
+are feasible. Hence for $n\ge5$ at each such depth there is no least pair.
+\end{theorem}
+For five inputs and four hidden layers the two witnesses have widths $(6,5)$ and $(8,4)$. Any network improving or matching both would have to fit within $(6,4)$. The lower bound rules this out. Two incomparable examples alone would leave open the possibility of a third network beating both.
+
+\newpage
+\section{Context and scope}
+Computing MAX tests the expressive power of ReLU networks because maxima of affine functions are building blocks for continuous piecewise linear functions. The depth question has driven work from Hertrich et al.~\cite{hertrich} through Bakaev et al.~\cite{bakaev} and the general two-hidden-layer constructions of Zimmermann~\cite{cat} and Brunck et al.~\cite{brunck}. Safran~\cite{safran} gives width lower bounds at small depths. These developments make the distribution of neurons across layers a natural next question.
+
+The specific starting point is Zimmermann's public width-pair research note~\cite{notes}. It asks about simultaneous width minimization with exactly \emph{two} hidden layers. Its accompanying proofs include diagonal rank arguments, a first-layer rigidity argument and a growing second-width bound. We credit those ideas and treat the shallow bounds as prior work. Here we allow further hidden layers, keep their number fixed when comparing constructions, and show an exact conditional second-width minimum. Our argument for the extra channel studies the second ReLU itself and places no linearity restriction on the computation after it.
+
+The theorem leaves the two-hidden-layer MAX-five question open. Its upper constructions need further layers. It also leaves open the exact minimum of $m$ when $a$ is unrestricted, the full set of feasible width pairs, and the minimum total number of neurons. All priority claims require further review.
+
+\section{Removing biases and counting active measurements}
+If a network $f$ computes $\M$, the network obtained by multiplying every bias by $s>0$ computes $s f(x/s)=\M(x)$, by positive homogeneity of ReLU. Continuity at $s=0$ removes all biases at once. It therefore suffices to prove the lower bound for bias-free networks.
+
+Write $A$ for the first matrix, $W$ for the second and $F$ for the remaining network. We have
+\[
+                 F\big(\relu(W\relu(Ax))\big)=\M(x).
+\]
+In particular $F(0)=0$. Put $s=A\one$. The rows with $s_i\ge0$ have rank $n$. Indeed, if a vector $v$ vanishes under all these rows, then $t\one+v,t\one-v,t\one$ have identical first-layer values for all sufficiently large $t$. The remaining rows are then inactive. Thus $\M(v)=\M(-v)=0$, so $v=0$. The same reasoning at $-t\one$ gives rank $n$ for the rows with $s_i\le0$.
+
+Both signs must occur in $s$. Without a negative row, $-\one$ and zero have the same first-layer values. Without a positive row the same holds for $\one$ and zero. Thus $a\ge n+1$. At equality there is one row of each strict sign and exactly $n-1$ zero-sum rows. Let $J$ index these zero-sum rows. Each strict-sign row together with $J$ is a basis of the dual space.
+
+\newpage
+\section{What a minimal first layer retains}
+Let $D:\R^J\to\R^n$ be the unique linear map satisfying $(ADu)_j=u_j$ on $J$ and $(ADu)_+=0$ on the positive row. The rank calculation makes $D$ injective. Let $L$ be the restriction of $W$ to channels in $J$, with all other channels set to zero. Comparing $Du+t\one$ and $Dv+t\one$ for large $t$ gives
+\begin{equation}\label{decode}
+ L\relu(u)=L\relu(v) \quad\Longrightarrow\quad \M(Du)=\M(Dv).
+\end{equation}
+The negative row is off, and the positive row contributes the same amount to both inputs.
+
+\begin{lemma}\label{axes}
+Up to permuting input coordinates there are numbers $w_j>0$ such that
+\[
+                  Du=\big(0,(u_j/w_j)_{j\in J}\big).
+\]
+The negative row of $A$ vanishes on the image of $D$ as well.
+\end{lemma}
+\begin{proof}
+For $u\ge0$, \eqref{decode} gives $\M(-Du)=0$. Thus $D$ has nonnegative entries. Put $w_j=1/\M(De_j)$, well-defined by injectivity, and $v_j=w_je_j$. Each $Dv_j$ has maximum one. Since $\relu(2v_j-w)=v_j$, the maximum of $D(2v_j-w)$ is also one. At a maximizing coordinate $i_j$,
+\[
+       1=(Dv_j)_{i_j}-\sum_{\ell\ne j}(Dv_\ell)_{i_j}.
+\]
+The first term is at most one, the subtracted terms nonnegative. Hence that row has value one on $v_j$ and zero on every other $v_\ell$. Different $j$ give distinct rows. Since $\M(-Dw)=0$, there is another row zero on every $v_j$. These $|J|+1=n$ rows exhaust all input coordinates.
+
+For the last assertion write $b$ for the negative row, $\beta=b\one<0$. For $v\ge0$, consider $-Dv+t\one$ with $t$ sufficiently negative. The zero-sum channels are off and so is the positive channel. Its first-layer output equals that at $(t-bDv/\beta)\one$, since their negative-row values coincide. Their maxima are respectively $t$ and $t-bDv/\beta$, forcing $bDv=0$. Linearity extends this to all $v$.
+\end{proof}
+The representation has a simple meaning. Every input is uniquely $Du+r\one$. The distinguished coordinate is $r$. Up to positive rescaling, the first layer keeps both signs of $r$ and the positive parts of the $n-1$ differences from $r$. The proof above develops the rigidity idea of~\cite{rigid}. The Lean proof uses the individual maximizing rows and the bound $Dw\le\one$ directly.
+
+\newpage
+\section{Why one more channel is necessary}
+\begin{lemma}
+At first width $n+1$, the second matrix restricted to the $n-1$ difference channels is injective but cannot be surjective onto $\R^m$.
+\end{lemma}
+\begin{proof}
+If $Lq=0$, choose $c$ so large that $cw\pm q\ge0$. By \eqref{decode}, $\M(D(cw\pm q))=\M(D(cw))=c$. Lemma~\ref{axes} yields $c\pm q_j/w_j\le c$ for both signs, so $q=0$. Thus $m\ge n-1$.
+
+To rule out equality, assume $L$ is onto. For $u\ge0$ and $t\ge0$, evaluate the network at $Du-t\one$. By Lemma~\ref{axes}, with $h=W\relu(-A\one)$ we get
+\begin{equation}\label{shift}
+                 F(\relu(Lu+t h))=\M(Du)-t.
+\end{equation}
+Choose $p$ with $Lp=-h$. Comparing $(u,t)=(cw-p,0)$ and $(cw,1)$ for large $c$ gives $\M(D(cw-p))=c-1$. Thus $p_j\ge w_j$ for every $j$. Now insert $(p,1)$ into \eqref{shift}. Since $F(0)=0$ we get $\M(Dp)=1$, so $p=w$.
+
+Consequently, if $Lq\ge0$, choose $t$ large with $tw-q\ge0$. Inserting $(tw-q,t)$ into \eqref{shift} gives $\M(D(tw-q))=t$ because the entire code clips to zero. Hence $q\ge0$.
+
+Finally take $v$ with $Lv=\relu(Lw)$. Then $Lv\ge0$ and $L(v-w)\ge0$, so $v\ge w$. For large $t\ge1$ the same zero-code identity requires
+\[
+              t=\M(D(tw-v))\le \M(D((t-1)w))=t-1,
+\]
+a contradiction. Thus $L$ is injective and not onto. Its target dimension is at least $n$.
+\end{proof}
+\paragraph{Where the extra channel comes from.}
+Four independent differences for five inputs explain only four required measurements. Clipping destroys information about a common negative shift. If there were just four measurements, the shift could be canceled by changing the differences, since the measurement map would be onto. The argument makes that cancellation give incompatible output values. It applies to any subsequent deterministic decoder once the bias-free representation has been obtained.
+
+\newpage
+\section{Two networks at the same depth}
+For any $s$ linear forms of a nonnegative hidden vector, their maximum can be computed with $d$ further hidden layers and an affine output whenever $1\le s\le2^d$. Duplicate forms to obtain exactly $2^d$ leaves. At each round, for each pair $u,v$, append the channel $\relu(v-u)$ while copying the current nonnegative channels. The winner $u+\relu(v-u)$ is a linear form of the new vector. After $d$ rounds a single form remains. This construction counts all copied neurons and uses no skips.
+
+\paragraph{Minimum first layer.}
+Take $r=x_n$. The first layer stores $\relu(r),\relu(-r)$ and $\relu(x_i-r)$ for $i<n$. The second stores $\relu(r)+\relu(x_i-r)$ for $i<n$ and one copy of $\relu(-r)$. All entries are nonnegative. Subtracting the last entry from each other entry gives the $n-1$ linear forms $\max(r,x_i)$. Their maximum is $\M(x)$. This realizes $(n+1,n)$.
+
+\paragraph{Smaller second layer.}
+Partition the inputs into $k=\lceil n/2\rceil$ pairs $(a_j,b_j)$, repeating an input when necessary. Use three first neurons per pair:
+\[
+     P_j=\relu(a_j),\qquad Q_j=\relu(-a_j),\qquad B_j=\relu(b_j-a_j).
+\]
+Write $S=\sum_j Q_j$. The second layer stores $S$ and
+\[
+              P_j-Q_j+B_j+S=\max(a_j,b_j)+S,\quad j=1,\dots,k.
+\]
+Each is nonnegative since $S\ge -a_j$. Their differences from the shift give the $k$ pair maxima as linear forms. The same tree construction works since $k\le n-1$ for $n\ge2$. This realizes $(3k,k+1)$. For odd $n$ the repeated pair has $B_j=0$, so we can omit that neuron. This gives $(8,4)$ for five inputs.
+
+For $n\ge5$, $k+1<n$. A least pair would need first width at most $n+1$ and second width at most $k+1$, contradicting the lemmas. This proves Theorem~\ref{main}.
+
+\begin{center}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Inputs & Hidden depth & First & Second & Status\\
+\midrule
+5 & 4 & 6 & 5 & Exact, minimum at first width 6\\
+5 & 4 & 8 & 4 & Exact construction\\
+5 & 4 & 6 & 4 & Impossible at every depth\\
+5 & 4 & 7 & 4 & Undecided by this theorem\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\section{Formalization and review}
+The accompanying project uses Lean 4.19.0 and mathlib. Run \lean{./verify.sh} after installing Lean and fetching dependencies. The root file \lean{MaxWidth.lean} prints the axiom dependencies. Only propositional extensionality, classical choice and quotient soundness occur for the nine checked declarations. The construction produces actual networks, including the prescribed number of subsequent ReLU layers. The tests in \lean{demo-test.js} exercise only the separate visualization.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mathematical step & Lean declaration in namespace \lean{MaxWidth}\\
+\midrule
+Removing biases and counting rows & \lean{no\_bias}, \lean{rank\_ends}, \lean{first\_min}\\
+Restricting to a slice & \lean{slice}, \lean{complete\_slice}\\
+Identifying maximizing coordinates & \lean{balance}, \lean{full\_tie}, \lean{axis\_bound}\\
+Injectivity and negative translates & \lean{no\_loss}, \lean{negative\_code}\\
+Strict dimension bound & \lean{not\_onto}, \lean{Net.sharp}\\
+Fixed-depth constructions & \lean{tree}, \lean{narrow\_first}, \lean{trimmed}\\
+Conclusion & \lean{exact\_corner}, \lean{no\_least\_pair}, \lean{five}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Disclosure.} AI assisted with the derivation, formalization, research review and writing. This draft has not undergone independent peer review. The proof checker verifies the formal claims under the stated definitions. Priority, attribution and the translation of the intended model into those definitions need human review.
+
+\begin{thebibliography}{9}\small
+\bibitem{hertrich} C. Hertrich, A. Basu, M. Di Summa and M. Skutella.
+\href{https://arxiv.org/abs/2105.14835}{Towards lower bounds on the depth of ReLU neural networks}. NeurIPS, 2021.
+\bibitem{bakaev} E. Bakaev, F. Brunck, C. Hertrich, J. Stade and A. Yehudayoff.
+\href{https://arxiv.org/abs/2505.14338}{Better neural network expressivity: Subdividing the simplex}. arXiv:2505.14338.
+\bibitem{safran} I. Safran. \href{https://proceedings.mlr.press/v336/safran26a.html}{A depth hierarchy for computing the maximum in ReLU networks via extremal graph theory}. COLT, 2026.
+\bibitem{cat} J. P. Zimmermann. \href{https://arxiv.org/abs/2610.26795}{Two hidden layers suffice: The caterpillar net}. arXiv:2610.26795.
+\bibitem{brunck} F. Brunck, C. Hertrich, K. Ruess, J. Stade and A. Yehudayoff.
+\href{https://arxiv.org/abs/2610.28587}{Two ReLU layers is all you need}. arXiv:2610.28587.
+\bibitem{notes} J. P. Zimmermann, Max\_Caterpillar repository.
+\href{https://github.com/JayPiZimmermann/Max_Caterpillar/tree/f46e7c73ff56588649416d1edb09b60d10799fc4/research/sN/width_tradeoff}{Width-pair proof search} and
+\href{https://github.com/JayPiZimmermann/Max_Caterpillar/blob/f46e7c73ff56588649416d1edb09b60d10799fc4/research/sN/frontierN/overnight_general_antipodal.md}{second-width bound}, commit \lean{f46e7c7}.
+\bibitem{rigid} Same repository.
+\href{https://github.com/JayPiZimmermann/Max_Caterpillar/blob/f46e7c73ff56588649416d1edb09b60d10799fc4/MaxCaterpillar/Frontier/FirstWidth.lean}{FirstWidth.lean}, particularly \lean{lemmaM\_core} and the diagonal argument, commit \lean{f46e7c7}.
+\end{thebibliography}
+\end{document}
