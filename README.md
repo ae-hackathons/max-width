@@ -1,5 +1,11 @@
 # The Cost of a Smaller First Layer
 
+> **Indago · Local Lean check**
+>
+> Indago’s local Lean checker passed 69 theorem declarations in 12 modules. The hosted paper review has not run.
+>
+> [Local verification record](INDAGO.md) · [Indago checker](https://github.com/ae-hackathons/indago/blob/5411ece1c63b38e4ed3aba070a323145e93eec06/backend/proofaudit/checks/lean/Check.lean)
+
 A Lean 4 proof about the widths of consecutive layers in a ReLU network that returns the largest of its inputs.
 
 [Live demo](https://ae-hackathons.github.io/max-width/) · [Research paper](https://ae-hackathons.github.io/max-width/paper.pdf) · [Slides](https://ae-hackathons.github.io/max-width/talk.pdf) · [Lean archive](https://ae-hackathons.github.io/max-width/lean-proof.zip) · [Formal proof](MaxWidth.lean) · [Verification](CHECKING.md) · [Research assessment](REVIEW.md)
